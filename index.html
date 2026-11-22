@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1424">
+<meta name="description" content="Guided Rosary meditations and saint devotions.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ad Caelum">
+<title>Ad Caelum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d1424; --night2:#141d33; --card:#1a2440; --card2:#212d4f;
+  --line:rgba(214,186,120,.18); --gold:#d6ba78; --gold2:#f0dca8;
+  --ink:#ece7dc; --muted:#a3a9bb; --rose:#c98a8a; --sky:#8fb3e0;
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--night);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+body{min-height:100vh;background:
+  radial-gradient(1200px 600px at 50% -200px,rgba(143,179,224,.16),transparent 70%),
+  radial-gradient(800px 400px at 100% 100%,rgba(214,186,120,.07),transparent 70%),var(--night);}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:env(safe-area-inset-top) calc(18px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-family:var(--serif);font-weight:600;font-size:28px;letter-spacing:.06em;color:var(--gold2)}
+.brand small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.streak{font-size:12px;color:var(--muted);text-align:right}
+.streak b{display:block;font-family:var(--serif);font-size:22px;color:var(--gold)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(13,20,36,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{padding:10px 0 calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);letter-spacing:.04em}
+nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+nav.tabs button.on{color:var(--gold2)}
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-family:var(--serif);font-weight:600;font-size:26px;color:var(--gold2);margin:18px 0 10px}
+h3{font-family:var(--serif);font-weight:600;font-size:21px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.card{background:linear-gradient(180deg,var(--card),var(--night2));border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.hero{text-align:center;padding:30px 20px}
+.hero .date{color:var(--muted);font-size:13px}
+.hero h3{font-size:32px;margin:6px 0 2px;color:var(--gold2)}
+.hero p{color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;background:var(--gold);color:#1b1a14;font-weight:600;letter-spacing:.02em;transition:.2s}
+.btn:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.mlist{list-style:none;margin-top:14px;text-align:left}
+.mlist li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-family:var(--serif);font-size:18px}
+.mlist li span{color:var(--gold);width:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.pick{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;background:var(--card);transition:.2s}
+.pick:hover,.pick.sel{border-color:var(--gold)}
+.pick .d{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.pick b{font-family:var(--serif);font-size:20px;font-weight:600;display:block;color:var(--ink)}
+.pick.today b::after{content:" · today";font-family:var(--sans);font-size:11px;color:var(--gold);font-weight:500}
+/* Rosary */
+.pray{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:start}
+@media(max-width:640px){.pray{grid-template-columns:1fr}.beads{max-width:220px;margin:0 auto}}
+.beads svg{width:100%;height:auto}
+.bead{fill:#3a4566;transition:fill .3s,r .3s}
+.bead.done{fill:#8a7a52}
+.bead.cur{fill:var(--gold2);filter:drop-shadow(0 0 6px rgba(240,220,168,.9))}
+.chain{stroke:#3a4566;stroke-width:1;fill:none}
+.stage{min-height:340px;display:flex;flex-direction:column}
+.stage .mys{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.stage .mys h3{color:var(--gold2);font-size:24px}
+.ref{font-size:12px;color:var(--sky)}
+.fruit{font-size:12px;color:var(--rose);margin-left:8px}
+.medi{font-family:var(--serif);font-style:italic;font-size:17px;color:#cfd3de;margin-top:8px}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline}
+.ptitle h4{font-family:var(--serif);font-size:22px;font-weight:600}
+.count{font-size:12px;color:var(--gold);letter-spacing:.08em}
+.ptext{font-family:var(--serif);font-size:19px;line-height:1.6;margin-top:8px;white-space:pre-line;color:var(--ink)}
+.ptext.hide{display:none}
+.ctrl{display:flex;gap:10px;margin-top:auto;padding-top:18px}
+.ctrl .btn{flex:1}
+.prog{height:3px;background:#2a3456;border-radius:3px;overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.opts{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
+.toggle{display:flex;gap:6px;align-items:center;cursor:pointer}
+.toggle input{accent-color:var(--gold)}
+.done-card{text-align:center;padding:36px 18px}
+.done-card h3{font-size:30px;color:var(--gold2)}
+/* Saints */
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;outline:none}
+.search:focus{border-color:var(--gold)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.chip.on{background:var(--gold);color:#1b1a14;border-color:var(--gold)}
+.saint{display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin:8px 0;width:100%;text-align:left;transition:.2s}
+.saint:hover{border-color:var(--gold)}
+.halo{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:20px;font-weight:700;color:var(--gold2);background:radial-gradient(circle at 50% 40%,#2f3d66,#1a2440);box-shadow:0 0 0 2px rgba(214,186,120,.35),0 0 18px rgba(214,186,120,.15)}
+.saint b{font-family:var(--serif);font-size:19px;font-weight:600;display:block}
+.saint small{color:var(--muted);font-size:12px}
+.star{margin-left:auto;color:var(--gold);font-size:18px}
+.detail .halo{width:72px;height:72px;font-size:30px;margin:0 auto 10px}
+.detail{text-align:center}
+.detail h3{font-size:28px;color:var(--gold2)}
+.meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 14px}
+.detail .bio{text-align:left;color:#d7d9e0}
+.prayerbox{text-align:left;margin-top:16px;padding:16px;border-left:2px solid var(--gold);background:rgba(214,186,120,.06);border-radius:0 12px 12px 0}
+.prayerbox .ptext{font-size:18px}
+.back{color:var(--gold2);font-size:13px;margin:14px 0 4px;display:inline-flex;gap:6px}
+.novena{margin-top:16px;text-align:left}
+.days{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:8px}
+.days button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.days button.on{background:var(--gold);color:#1b1a14;border-color:var(--gold)}
+/* Prayers */
+details.pr{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0;overflow:hidden}
+details.pr summary{list-style:none;padding:14px 16px;font-family:var(--serif);font-size:20px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between}
+details.pr summary::after{content:"+";color:var(--gold)}
+details.pr[open] summary::after{content:"–"}
+details.pr .ptext{padding:0 16px 16px;margin:0;font-size:18px}
+.install{display:none;margin-left:10px;padding:6px 12px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2);font-size:12px}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#d6ba78" stroke-opacity=".5"/><path d="M20 7v26M12 15h16" stroke="#f0dca8" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="15" r="3" fill="none" stroke="#f0dca8" stroke-opacity=".6"/></svg>
+      <div><h1>AD CAELUM</h1><small>Toward Heaven</small></div>
+    </div>
+    <div style="display:flex;align-items:center"><div class="streak"><b id="streakN">0</b>day streak</div><button class="install" id="installB">Install</button></div>
+  </header>
+
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="card hero">
+      <div class="date" id="todayDate"></div>
+      <div class="eyebrow" style="margin-top:14px">Today's Mysteries</div>
+      <h3 id="todaySet"></h3>
+      <p id="todayDays"></p>
+      <ol class="mlist" id="todayList"></ol>
+      <div class="row">
+        <button class="btn" id="startToday">Pray the Rosary</button>
+        <button class="btn ghost" id="resumeBtn" style="display:none">Resume</button>
+      </div>
+    </div>
+    <div class="card" id="feastCard"></div>
+    <div class="card">
+      <div class="eyebrow">A word for today</div>
+      <p class="medi" id="dailyWord" style="font-size:19px"></p>
+    </div>
+  </section>
+
+  <!-- ROSARY -->
+  <section class="view" id="v-rosary">
+    <div id="rosaryPick">
+      <h2>The Holy Rosary</h2>
+      <p style="color:var(--muted)">Choose a set of mysteries. The traditional day for each is marked.</p>
+      <div class="grid2" id="setGrid" style="margin-top:14px"></div>
+    </div>
+    <div id="rosaryRun" style="display:none">
+      <button class="back" id="exitRosary">← Change mysteries</button>
+      <div class="card">
+        <div class="pray">
+          <div class="beads" id="beads"></div>
+          <div class="stage">
+            <div class="mys" id="mysBox"></div>
+            <div class="ptitle"><h4 id="pName"></h4><span class="count" id="pCount"></span></div>
+            <div class="ptext" id="pText"></div>
+            <div class="ctrl">
+              <button class="btn ghost" id="prevB">Back</button>
+              <button class="btn" id="nextB">Amen ›</button>
+            </div>
+            <div class="prog"><i id="progBar"></i></div>
+            <div class="opts">
+              <label class="toggle"><input type="checkbox" id="showText" checked> Show prayer text</label>
+              <span>Tap bead · ← → keys</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="rosaryDone" style="display:none" class="card done-card">
+      <div class="eyebrow">Rosary complete</div>
+      <h3>Ad maiorem Dei gloriam</h3>
+      <p style="color:var(--muted);margin-top:6px">May the mysteries you prayed today shape what you do with it.</p>
+      <div class="row"><button class="btn" id="againB">Pray again</button><button class="btn ghost" data-go="saints">Visit the saints</button></div>
+    </div>
+  </section>
+
+  <!-- SAINTS -->
+  <section class="view" id="v-saints">
+    <div id="saintList">
+      <h2>Saint Devotions</h2>
+      <input class="search" id="sq" placeholder="Search by name or patronage (e.g. students, soldiers)">
+      <div class="chips" id="chips"></div>
+      <div id="saintItems"></div>
+    </div>
+    <div id="saintDetail" style="display:none"></div>
+  </section>
+
+  <!-- PRAYERS -->
+  <section class="view" id="v-prayers">
+    <h2>Prayers</h2>
+    <div id="prayerList"></div>
+    <p class="note">Traditional English texts. Short reflections and saint biographies are written for this app.</p>
+  </section>
+</div>
+
+<nav class="tabs"><div class="in">
+  <button data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
+  <button data-go="rosary"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M9 19h6"/></svg>Rosary</button>
+  <button data-go="saints"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="4" rx="5" ry="1.6"/><circle cx="12" cy="11" r="3.5"/><path d="M5 22c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg>Saints</button>
+  <button data-go="prayers"><svg viewBox="0 0 24 24"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11M11 7v5M9 9h4"/></svg>Prayers</button>
+</div></nav>
+
+<script>
+/* ---------- storage (safe) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('adc_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('adc_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- prayers ---------- */
+const P={
+ sign:{n:"Sign of the Cross",t:"In the name of the Father, and of the Son, and of the Holy Spirit. Amen."},
+ creed:{n:"Apostles' Creed",t:"I believe in God, the Father almighty, Creator of heaven and earth, and in Jesus Christ, His only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died and was buried; He descended into hell; on the third day He rose again from the dead; He ascended into heaven, and is seated at the right hand of God the Father almighty; from there He will come to judge the living and the dead.\n\nI believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen."},
+ our:{n:"Our Father",t:"Our Father, who art in heaven, hallowed be Thy name; Thy kingdom come, Thy will be done on earth as it is in heaven.\n\nGive us this day our daily bread; and forgive us our trespasses as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen."},
+ hail:{n:"Hail Mary",t:"Hail Mary, full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus.\n\nHoly Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen."},
+ glory:{n:"Glory Be",t:"Glory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen."},
+ fatima:{n:"Fatima Prayer",t:"O my Jesus, forgive us our sins, save us from the fires of hell; lead all souls to Heaven, especially those in most need of Thy mercy."},
+ queen:{n:"Hail, Holy Queen",t:"Hail, holy Queen, Mother of mercy, our life, our sweetness and our hope. To thee do we cry, poor banished children of Eve. To thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us, and after this our exile, show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary.\n\nV. Pray for us, O holy Mother of God.\nR. That we may be made worthy of the promises of Christ."},
+ closing:{n:"Closing Prayer",t:"Let us pray. O God, whose only begotten Son, by His life, death, and resurrection, has purchased for us the rewards of eternal life, grant, we beseech Thee, that while meditating on these mysteries of the most holy Rosary of the Blessed Virgin Mary, we may imitate what they contain and obtain what they promise, through the same Christ our Lord. Amen."},
+ michael:{n:"Prayer to St. Michael",t:"Saint Michael the Archangel, defend us in battle. Be our protection against the wickedness and snares of the devil. May God rebuke him, we humbly pray; and do thou, O Prince of the heavenly host, by the power of God, cast into hell Satan and all the evil spirits who prowl about the world seeking the ruin of souls. Amen."},
+ memorare:{n:"Memorare",t:"Remember, O most gracious Virgin Mary, that never was it known that anyone who fled to thy protection, implored thy help, or sought thy intercession was left unaided. Inspired by this confidence, I fly unto thee, O Virgin of virgins, my Mother; to thee do I come, before thee I stand, sinful and sorrowful. O Mother of the Word Incarnate, despise not my petitions, but in thy mercy hear and answer me. Amen."},
+ peace:{n:"Peace Prayer (attr. St. Francis)",t:"Lord, make me an instrument of your peace: where there is hatred, let me sow love; where there is injury, pardon; where there is doubt, faith; where there is despair, hope; where there is darkness, light; where there is sadness, joy.\n\nO divine Master, grant that I may not so much seek to be consoled as to console, to be understood as to understand, to be loved as to love. For it is in giving that we receive, it is in pardoning that we are pardoned, and it is in dying that we are born to eternal life. Amen."},
+ anima:{n:"Anima Christi",t:"Soul of Christ, sanctify me.\nBody of Christ, save me.\nBlood of Christ, inebriate me.\nWater from the side of Christ, wash me.\nPassion of Christ, strengthen me.\nO good Jesus, hear me.\nWithin Thy wounds hide me.\nSuffer me not to be separated from Thee.\nFrom the malicious enemy defend me.\nIn the hour of my death call me,\nAnd bid me come to Thee,\nThat with Thy saints I may praise Thee\nForever and ever. Amen."},
+ angel:{n:"Guardian Angel Prayer",t:"Angel of God, my guardian dear, to whom God's love commits me here, ever this day be at my side, to light and guard, to rule and guide. Amen."},
+ suscipe:{n:"Suscipe (St. Ignatius)",t:"Take, Lord, and receive all my liberty, my memory, my understanding, and my entire will, all that I have and possess. You have given all to me; to You, O Lord, I return it. All is Yours; dispose of it wholly according to Your will. Give me only Your love and Your grace, for this is enough for me. Amen."}
+};
+
+/* ---------- mysteries ---------- */
+const SETS={
+ joyful:{n:"Joyful Mysteries",days:[1,6],dl:"Monday & Saturday",m:[
+  ["The Annunciation","Luke 1:26–38","Humility","Mary's yes is given without seeing where it leads. Ask for the grace to say yes to what God asks of you today, before you know the full plan."],
+  ["The Visitation","Luke 1:39–56","Love of neighbor","Carrying Christ within her, Mary hurries to serve. Grace received is meant to move us toward someone who needs us."],
+  ["The Nativity","Luke 2:1–20","Poverty of spirit","God enters the world with nothing but a manger. Let go of what you grasp at, and make room."],
+  ["The Presentation","Luke 2:22–38","Obedience","Mary and Joseph keep the law faithfully, and Simeon's long patience is rewarded. Faithfulness in small duties prepares us to recognize God."],
+  ["The Finding in the Temple","Luke 2:41–52","Joy in finding Jesus","After three days of searching, they find Him in His Father's house. When Christ seems absent, keep looking where He has promised to be."]]},
+ luminous:{n:"Luminous Mysteries",days:[4],dl:"Thursday",m:[
+  ["The Baptism in the Jordan","Matthew 3:13–17","Openness to the Holy Spirit","The sinless One stands in line with sinners, and heaven opens. Remember your own baptism: you too are a beloved child."],
+  ["The Wedding at Cana","John 2:1–12","To Jesus through Mary","Mary notices the need before anyone else and points to her Son: do whatever He tells you."],
+  ["The Proclamation of the Kingdom","Mark 1:14–15","Repentance and trust","The Kingdom is at hand. Conversion is not a single moment but a daily turning back toward God."],
+  ["The Transfiguration","Luke 9:28–36","Desire for holiness","For a moment the disciples see His glory, to strengthen them for the road ahead. Ask for a glimpse of what you are made for."],
+  ["The Institution of the Eucharist","Luke 22:14–20","Adoration","On the night He is betrayed, He gives Himself entirely. Every Mass makes that gift present again."]]},
+ sorrowful:{n:"Sorrowful Mysteries",days:[2,5],dl:"Tuesday & Friday",m:[
+  ["The Agony in the Garden","Luke 22:39–46","Conformity to God's will","Jesus feels the full weight of fear and still prays: not my will, but Yours. Bring Him whatever you are dreading."],
+  ["The Scourging at the Pillar","John 19:1","Purity and self-mastery","He bears in His body the cost of our disordered desires. Ask for strength over the habits that master you."],
+  ["The Crowning with Thorns","Matthew 27:27–31","Moral courage","Mocked as a false king, He stays silent and steady. Ask for the courage to stand firm when the truth is unpopular."],
+  ["The Carrying of the Cross","Luke 23:26–32","Patience","He falls and rises, and accepts help from Simon. Carry your burdens with patience, and let others help you."],
+  ["The Crucifixion","Luke 23:33–46","Perseverance","Even from the cross He forgives, consoles, and entrusts His Mother to us. Love to the end."]]},
+ glorious:{n:"Glorious Mysteries",days:[0,3],dl:"Wednesday & Sunday",m:[
+  ["The Resurrection","Mark 16:1–8","Faith","The stone is rolled away. No defeat, sin, or grave is final for those who belong to Christ."],
+  ["The Ascension","Acts 1:6–11","Hope","He goes to prepare a place for us. Our home is not here, and that gives us freedom to work hard here without fear."],
+  ["The Descent of the Holy Spirit","Acts 2:1–13","Wisdom and zeal","Frightened disciples become fearless witnesses. Ask the Spirit for the gift you most need right now."],
+  ["The Assumption of Mary","Revelation 12:1","Grace of a holy death","Mary is taken body and soul into glory, the first fruits of what is promised to all the faithful."],
+  ["The Coronation of Mary","Revelation 12:1","Trust in Mary's intercession","The handmaid of the Lord is crowned Queen of heaven. Entrust your intentions to her motherly care."]]}
+};
+const ORDER=["joyful","luminous","sorrowful","glorious"];
+
+/* ---------- saints ---------- */
+const SAINTS=[
+ {id:"michael",n:"St. Michael the Archangel",f:"09-29",pat:"soldiers, military, police, protection",tags:["Military","Protection"],bio:"Michael, whose name asks \"Who is like God?\", leads the heavenly host against evil in Scripture (Daniel 10, Revelation 12). He has long been honored as protector of the Church and patron of those who serve in arms.",pr:P.michael.t},
+ {id:"loreto",n:"Our Lady of Loreto",f:"12-10",pat:"aviators, air crews, travelers, homes",tags:["Military","Mary"],bio:"Tradition holds that the Holy House of Nazareth was carried by angels to Loreto, Italy. Because of that flight, Pope Benedict XV named Our Lady of Loreto patroness of aviators in 1920.",pr:"Our Lady of Loreto, patroness of all who fly, watch over those who take to the skies. Guard their crews and aircraft, steady their judgment, and bring them safely home. As your holy house was carried through the air, carry us at last to our true home in heaven. Amen."},
+ {id:"cupertino",n:"St. Joseph of Cupertino",f:"09-18",pat:"aviators, students, test-takers",tags:["Students","Military"],bio:"A 17th-century Franciscan who struggled badly in his studies and was known for ecstatic levitations during prayer. Students facing exams have long asked his help, and he is a patron of pilots and astronauts.",pr:"St. Joseph of Cupertino, who knew what it was to struggle with study, help me prepare well and think clearly. Let my mind be calm under pressure, and let my work be offered for the glory of God. Amen."},
+ {id:"joseph",n:"St. Joseph",f:"03-19",pat:"the universal Church, fathers, workers, a happy death",tags:["Family","Work"],bio:"Husband of Mary and guardian of Jesus, Joseph is a man of few recorded words and decisive action: he listens, then obeys. He is patron of the universal Church and of workers.",pr:"St. Joseph, guardian of the Holy Family, faithful and silent worker, teach me to listen for God's voice and to act on it without delay. Protect my family, bless my work, and be with me at the hour of my death. Amen."},
+ {id:"aquinas",n:"St. Thomas Aquinas",f:"01-28",pat:"students, scholars, universities, theologians",tags:["Students"],bio:"Dominican friar and Doctor of the Church, author of the Summa Theologiae. He showed that faith and reason are allies, and near the end of his life said that all he had written seemed like straw compared to what he had seen in prayer.",pr:"St. Thomas Aquinas, patron of students, obtain for me a sharp mind, a good memory, and an ordered way of study. Help me seek truth with humility, and love the God who is Truth itself. Amen."},
+ {id:"carlo",n:"St. Carlo Acutis",f:"10-12",pat:"the internet, programmers, young people",tags:["Students","Work"],bio:"An Italian teenager who taught himself to code, built a website cataloguing Eucharistic miracles, and died of leukemia in 2006 at fifteen. He called the Eucharist his \"highway to heaven.\" He was canonized in 2025.",pr:"St. Carlo, who used technology to lead others to Christ, help me use my skills and screens well. Keep my heart fixed on the Eucharist, and make my ordinary days a path toward heaven. Amen."},
+ {id:"joan",n:"St. Joan of Arc",f:"05-30",pat:"soldiers, France, courage",tags:["Military"],bio:"A peasant girl who, guided by heavenly voices, led French forces to victory at Orléans in 1429. Captured and tried unjustly, she was burned at nineteen, and later exonerated and canonized.",pr:"St. Joan of Arc, brave and faithful soldier, give me courage to follow God's call even when others doubt it. Keep me loyal under pressure and steadfast to the end. Amen."},
+ {id:"martin",n:"St. Martin of Tours",f:"11-11",pat:"soldiers, the poor, conscripts",tags:["Military"],bio:"A Roman soldier who cut his cloak in half for a freezing beggar, then dreamed of Christ wearing it. He left the army to serve God and became a beloved bishop in Gaul.",pr:"St. Martin, soldier and servant, teach me to see Christ in the person in front of me. Give me a generous heart and the discipline to act on it. Amen."},
+ {id:"sebastian",n:"St. Sebastian",f:"01-20",pat:"soldiers, athletes",tags:["Military"],bio:"An officer of the Praetorian Guard who used his position to encourage persecuted Christians. Shot with arrows and left for dead, he recovered, confronted the emperor again, and was martyred.",pr:"St. Sebastian, who served faithfully and witnessed boldly, strengthen me to keep my integrity in every duty, and give me endurance in body and soul. Amen."},
+ {id:"ignatius",n:"St. Ignatius of Loyola",f:"07-31",pat:"soldiers, retreats, the Society of Jesus",tags:["Military"],bio:"A Basque officer wounded by a cannonball in 1521. Convalescing with only the lives of Christ and the saints to read, he was converted and later founded the Jesuits and wrote the Spiritual Exercises.",pr:P.suscipe.t},
+ {id:"francis",n:"St. Francis of Assisi",f:"10-04",pat:"animals, ecology, peace",tags:["Peace"],bio:"Son of a wealthy merchant who renounced everything to follow Christ in poverty. He rebuilt churches, preached to everyone, loved all creation, and founded the Franciscan order.",pr:P.peace.t},
+ {id:"therese",n:"St. Thérèse of Lisieux",f:"10-01",pat:"missions, florists, the sick",tags:["Peace"],bio:"A Carmelite nun who died at twenty-four. Her \"Little Way\" — doing small things with great love — made her a Doctor of the Church. She promised to spend her heaven doing good on earth.",pr:"St. Thérèse, Little Flower, teach me your little way: to do ordinary things with great love and to trust God like a child. Let fall a rose of grace on my intentions today. Amen."},
+ {id:"padrepio",n:"St. Padre Pio",f:"09-23",pat:"stress relief, adolescents, confessors",tags:["Peace"],bio:"A Capuchin friar in southern Italy who bore the stigmata for fifty years and spent long hours hearing confessions. His counsel is famous: pray, hope, and don't worry.",pr:"St. Pio, you told us to pray, hope, and not worry. Take my anxieties to the Lord, help me make a good confession, and teach me to trust. Amen."},
+ {id:"anthony",n:"St. Anthony of Padua",f:"06-13",pat:"lost things, the poor, travelers",tags:["Peace"],bio:"A Franciscan friar and powerful preacher, Doctor of the Church. He is widely invoked to find lost things — and lost faith.",pr:"St. Anthony, friend of the poor and finder of what is lost, help me find what I am searching for, and above all keep me from losing the grace of God. Amen."},
+ {id:"jude",n:"St. Jude Thaddeus",f:"10-28",pat:"desperate cases, lost causes",tags:["Peace"],bio:"One of the Twelve Apostles and author of the Letter of Jude. Because his name was long confused with Judas, he was seldom invoked — and so became the patron of hopeless causes.",pr:"St. Jude, apostle and faithful servant of Jesus, pray for me in this difficult need. When things seem hopeless, help me remember that nothing is impossible for God. Amen."},
+ {id:"augustine",n:"St. Augustine of Hippo",f:"08-28",pat:"theologians, those seeking conversion",tags:["Students"],bio:"A brilliant, restless young man who chased pleasure and ambition before his conversion, helped by the prayers of his mother, St. Monica. Bishop and Doctor of the Church, author of the Confessions.",pr:"St. Augustine, you learned that our hearts are restless until they rest in God. Pray for my conversion and for all who are searching. Amen."},
+ {id:"kolbe",n:"St. Maximilian Kolbe",f:"08-14",pat:"prisoners, families, journalists",tags:["Military","Family"],bio:"A Polish Franciscan who used radio and print to spread devotion to Mary. In Auschwitz in 1941 he volunteered to die in place of a father of a family.",pr:"St. Maximilian, who laid down your life for another, give me the courage to sacrifice for those entrusted to me, and a deep love for the Immaculate. Amen."},
+ {id:"patrick",n:"St. Patrick",f:"03-17",pat:"Ireland, engineers",tags:["Peace"],bio:"Captured as a teenager and enslaved in Ireland, he escaped, became a priest, and returned as bishop to evangelize the people who had held him captive.",pr:"Christ with me, Christ before me, Christ behind me, Christ in me, Christ beneath me, Christ above me. St. Patrick, pray for me. Amen."},
+ {id:"guardian",n:"Holy Guardian Angels",f:"10-02",pat:"protection, children, travelers",tags:["Protection"],bio:"The Church teaches that each person has an angel to guard and guide them from birth to death (Catechism 336). A daily prayer to your guardian angel is a simple, ancient devotion.",pr:P.angel.t}
+];
+
+/* ---------- daily words (brief, original) ---------- */
+const WORDS=["Begin with what is in front of you; holiness is built in ordinary hours.","Small fidelity, repeated daily, outlasts great resolutions.","You do not have to feel ready. You only have to begin.","Offer the hardest task of today as a prayer.","Peace is not the absence of duty but the presence of God within it.","Whatever you are carrying, you are not carrying it alone.","Courage is often just doing the next right thing."];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const today=new Date();
+const todaySet=ORDER.find(k=>SETS[k].days.includes(today.getDay()));
+const ymd=d=>d.toISOString().slice(0,10);
+function localYMD(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function initials(n){return n.replace(/^(St\.|Our|Holy)\s+/,"").split(/\s+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("")}
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const feastStr=f=>{const[m,d]=f.split("-");return MONTHS[+m-1]+" "+(+d)};
+
+/* ---------- streak ---------- */
+function streakInfo(){
+  const days=store.get("prayed",[]);const set=new Set(days);let n=0;const d=new Date();
+  if(!set.has(localYMD(d)))d.setDate(d.getDate()-1);
+  while(set.has(localYMD(d))){n++;d.setDate(d.getDate()-1)}
+  $("#streakN").textContent=n;
+}
+function markPrayed(){const days=store.get("prayed",[]);const t=localYMD(new Date());if(!days.includes(t)){days.push(t);store.set("prayed",days.slice(-400))}streakInfo()}
+
+/* ---------- routing ---------- */
+const VIEWS=["home","rosary","saints","prayers"];
+function go(v){if(!VIEWS.includes(v))v="home";document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));
+  if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+
+/* ---------- home ---------- */
+function renderHome(){
+  $("#todayDate").textContent=today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  const s=SETS[todaySet];$("#todaySet").textContent=s.n;$("#todayDays").textContent="Prayed on "+s.dl;
+  $("#todayList").innerHTML=s.m.map((m,i)=>`<li><span>${i+1}</span>${m[0]}</li>`).join("");
+  $("#startToday").onclick=()=>{go("rosary");startRosary(todaySet,0)};
+  const sv=store.get("progress",null);
+  if(sv&&sv.date===localYMD(today)&&sv.i>0){$("#resumeBtn").style.display="";$("#resumeBtn").textContent="Resume "+SETS[sv.set].n.split(" ")[0];
+    $("#resumeBtn").onclick=()=>{go("rosary");startRosary(sv.set,sv.i)}}
+  // nearest upcoming feast
+  const yr=today.getFullYear();const t0=new Date(yr,today.getMonth(),today.getDate());
+  let best=null;SAINTS.forEach(s=>{const[m,d]=s.f.split("-").map(Number);let dt=new Date(yr,m-1,d);if(dt<t0)dt=new Date(yr+1,m-1,d);const diff=Math.round((dt-t0)/864e5);if(!best||diff<best.diff)best={s,diff}});
+  const when=best.diff===0?"Today":best.diff===1?"Tomorrow":`In ${best.diff} days · ${feastStr(best.s.f)}`;
+  $("#feastCard").innerHTML=`<div class="eyebrow">Upcoming feast</div>
+    <button class="saint" style="margin-top:10px;background:transparent" data-saint="${best.s.id}"><div class="halo">${initials(best.s.n)}</div><div><b>${best.s.n}</b><small>${when} · patron of ${best.s.pat.split(",")[0]}</small></div><span class="star">›</span></button>`;
+  const doy=Math.floor((t0-new Date(yr,0,0))/864e5);$("#dailyWord").textContent=WORDS[doy%WORDS.length];
+}
+
+/* ---------- rosary engine ---------- */
+let R={set:null,steps:[],i:0};
+function buildSteps(){
+  const st=[];const add=(p,bead,extra={})=>st.push({p,bead,...extra});
+  add("sign","cross");add("creed","cross");add("our","p0");
+  ["Faith","Hope","Charity"].forEach((v,k)=>add("hail","p"+(k+1),{count:`${k+1} of 3 · for ${v}`}));
+  add("glory","p4");
+  for(let d=0;d<5;d++){
+    add("announce","L"+(d*11),{dec:d});
+    add("our","L"+(d*11),{dec:d});
+    for(let h=0;h<10;h++)add("hail","L"+(d*11+1+h),{dec:d,count:`${h+1} of 10`});
+    add("glory","L"+(d*11+10),{dec:d,fat:true});
+  }
+  add("queen","medal");add("closing","medal");add("sign","cross",{end:true});
+  return st;
+}
+function beadSVG(){
+  const cx=120,cy=110,r=92,N=55,gap=18;let out="";
+  const pos=[];for(let k=0;k<N;k++){const a=(90+gap+(360-2*gap)*k/(N-1))*Math.PI/180;pos.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
+  out+=`<circle class="chain" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  const my=cy+r;out+=`<path class="chain" d="M${cx} ${my} V${my+120}"/>`;
+  pos.forEach((p,k)=>{const big=k%11===0;out+=`<circle class="bead" data-b="L${k}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${big?6.5:4.2}"/>`});
+  out+=`<path data-b="medal" class="bead" d="M${cx} ${my-8} l7 9 -7 9 -7 -9z"/>`;
+  // pendant: from medal down: p4(gap, glory) p3 p2 p1 p0 cross
+  const py=[my+22,my+36,my+50,my+70];
+  out+=`<circle class="bead" data-b="p3" cx="${cx}" cy="${py[0]}" r="4.2"/><circle class="bead" data-b="p2" cx="${cx}" cy="${py[1]}" r="4.2"/><circle class="bead" data-b="p1" cx="${cx}" cy="${py[2]}" r="4.2"/><circle class="bead" data-b="p0" cx="${cx}" cy="${py[3]}" r="6.5"/>`;
+  out+=`<circle data-b="p4" cx="${cx}" cy="${my+12}" r="2" fill="#3a4566" class="bead"/>`;
+  out+=`<path data-b="cross" class="bead" d="M${cx-3} ${my+84}h6v10h9v6h-9v22h-6v-22h-9v-6h9z"/>`;
+  return `<svg viewBox="0 0 240 340" role="img" aria-label="Rosary beads">${out}</svg>`;
+}
+function startRosary(set,i){
+  R.set=set;R.steps=buildSteps();R.i=Math.min(i||0,R.steps.length-1);
+  $("#rosaryPick").style.display="none";$("#rosaryDone").style.display="none";$("#rosaryRun").style.display="";
+  $("#beads").innerHTML=beadSVG();
+  $("#beads").querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{const idx=R.steps.findIndex(s=>s.bead===b.dataset.b&&s.p!=="announce");if(idx>=0){R.i=idx;renderStep()}}));
+  renderStep();
+}
+function renderStep(){
+  const s=R.steps[R.i],set=SETS[R.set];
+  // beads
+  const order=[];R.steps.forEach(x=>{if(!order.includes(x.bead))order.push(x.bead)});
+  const curIdx=order.indexOf(s.bead);
+  $("#beads").querySelectorAll("[data-b]").forEach(b=>{const k=order.indexOf(b.dataset.b);b.classList.toggle("cur",k===curIdx);b.classList.toggle("done",k<curIdx&&k>=0)});
+  // mystery box
+  if(s.dec!==undefined){const m=set.m[s.dec];
+    $("#mysBox").innerHTML=`<div class="eyebrow">${["First","Second","Third","Fourth","Fifth"][s.dec]} ${set.n.replace("ies","y")}</div><h3>${m[0]}</h3><span class="ref">${m[1]}</span><span class="fruit">Fruit: ${m[2]}</span>${s.p==="announce"||s.p==="our"?`<p class="medi">${m[3]}</p>`:""}`;
+  }else{$("#mysBox").innerHTML=`<div class="eyebrow">${set.n}</div><h3>${R.i<8?"Opening Prayers":"Concluding Prayers"}</h3>`}
+  // prayer
+  let name,text;
+  if(s.p==="announce"){const m=set.m[s.dec];name="Announce the Mystery";text=`The ${["First","Second","Third","Fourth","Fifth"][s.dec]} ${set.n.replace("ies","y")}: ${m[0]}.\n\nPause and picture the scene. Offer this decade for your intention.`}
+  else{name=P[s.p].n;text=P[s.p].t;if(s.fat){name="Glory Be · Fatima Prayer";text+="\n\n"+P.fatima.t}}
+  $("#pName").textContent=name;$("#pCount").textContent=s.count||"";
+  const pt=$("#pText");pt.textContent=text;pt.classList.toggle("hide",!$("#showText").checked&&s.p!=="announce");
+  $("#prevB").disabled=R.i===0;$("#prevB").style.opacity=R.i===0?.4:1;
+  $("#nextB").textContent=R.i===R.steps.length-1?"Finish ✓":"Amen ›";
+  $("#progBar").style.width=(R.i/(R.steps.length-1)*100)+"%";
+  store.set("progress",{set:R.set,i:R.i,date:localYMD(new Date())});
+}
+function next(){if(R.i<R.steps.length-1){R.i++;renderStep()}else finish()}
+function prev(){if(R.i>0){R.i--;renderStep()}}
+function finish(){markPrayed();store.set("progress",null);$("#rosaryRun").style.display="none";$("#rosaryDone").style.display="";$("#resumeBtn").style.display="none"}
+$("#nextB").onclick=next;$("#prevB").onclick=prev;
+$("#showText").onchange=()=>{store.set("showText",$("#showText").checked);renderStep()};
+$("#exitRosary").onclick=showPicker;$("#againB").onclick=showPicker;
+document.addEventListener("keydown",e=>{if(!$("#v-rosary").classList.contains("on")||$("#rosaryRun").style.display==="none")return;
+  if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();next()}if(e.key==="ArrowLeft")prev()});
+function showPicker(){$("#rosaryRun").style.display="none";$("#rosaryDone").style.display="none";$("#rosaryPick").style.display="";
+  $("#setGrid").innerHTML=ORDER.map(k=>`<button class="pick ${k===todaySet?"today sel":""}" data-set="${k}"><div class="d">${SETS[k].dl}</div><b>${SETS[k].n}</b><small style="color:var(--muted)">${SETS[k].m.map(m=>m[0].replace(/^The /,"")).join(" · ")}</small></button>`).join("");
+  document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>startRosary(b.dataset.set,0));}
+
+/* ---------- saints ---------- */
+let filt="All";
+function renderSaints(){
+  const favs=store.get("favs",[]);const q=$("#sq").value.toLowerCase().trim();
+  const cats=["All","★ Favorites","Military","Students","Peace","Protection","Family","Work","Mary"];
+  $("#chips").innerHTML=cats.map(c=>`<button class="chip ${c===filt?"on":""}" data-c="${c}">${c}</button>`).join("");
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{filt=b.dataset.c;renderSaints()});
+  const list=SAINTS.filter(s=>(filt==="All"||(filt==="★ Favorites"?favs.includes(s.id):s.tags.includes(filt)))&&(!q||(s.n+" "+s.pat).toLowerCase().includes(q)));
+  $("#saintItems").innerHTML=list.length?list.map(s=>`<button class="saint" data-saint="${s.id}"><div class="halo">${initials(s.n)}</div><div><b>${s.n}</b><small>Feast ${feastStr(s.f)} · ${s.pat}</small></div><span class="star">${favs.includes(s.id)?"★":"›"}</span></button>`).join(""):`<p style="color:var(--muted);text-align:center;padding:20px">No saints match.</p>`;
+}
+$("#sq").oninput=renderSaints;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-saint]");if(b){go("saints");openSaint(b.dataset.saint)}});
+function openSaint(id){
+  const s=SAINTS.find(x=>x.id===id);if(!s)return;const favs=store.get("favs",[]);const nov=store.get("nov_"+id,[]);
+  $("#saintList").style.display="none";const d=$("#saintDetail");d.style.display="";
+  d.innerHTML=`<button class="back" id="sBack">← All saints</button>
+  <div class="card detail"><div class="halo">${initials(s.n)}</div><h3>${s.n}</h3>
+   <div class="meta"><span>Feast · ${feastStr(s.f)}</span><span>Patron of ${s.pat}</span></div>
+   <p class="bio">${s.bio}</p>
+   <div class="prayerbox"><div class="eyebrow">Prayer</div><div class="ptext">${s.pr}</div></div>
+   <div class="novena"><div class="eyebrow">Novena tracker</div><p style="font-size:13px;color:var(--muted);margin-top:4px">Pray the prayer above for nine days. Tap each day as you complete it.</p>
+    <div class="days">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-day="${n}" class="${nov.includes(n)?"on":""}">${n}</button>`).join("")}</div></div>
+   <div class="row"><button class="btn ghost" id="favB">${favs.includes(id)?"★ Saved":"☆ Save to favorites"}</button><button class="btn ghost" id="copyB">Copy prayer</button></div>
+  </div>`;
+  $("#sBack").onclick=()=>{d.style.display="none";$("#saintList").style.display="";renderSaints()};
+  $("#favB").onclick=()=>{let f=store.get("favs",[]);f=f.includes(id)?f.filter(x=>x!==id):[...f,id];store.set("favs",f);$("#favB").textContent=f.includes(id)?"★ Saved":"☆ Save to favorites"};
+  $("#copyB").onclick=async()=>{try{await navigator.clipboard.writeText(s.n+"\n\n"+s.pr);$("#copyB").textContent="Copied"}catch(e){$("#copyB").textContent="Select text to copy"}};
+  d.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{let n=store.get("nov_"+id,[]);const k=+b.dataset.day;n=n.includes(k)?n.filter(x=>x!==k):[...n,k];store.set("nov_"+id,n);b.classList.toggle("on")});
+  window.scrollTo(0,0);
+}
+
+/* ---------- prayers ---------- */
+$("#prayerList").innerHTML=["sign","our","hail","glory","creed","fatima","queen","closing","memorare","michael","anima","peace","suscipe","angel"].map(k=>`<details class="pr"><summary>${P[k].n}</summary><div class="ptext">${P[k].t}</div></details>`).join("");
+
+/* ---------- init ---------- */
+$("#showText").checked=store.get("showText",true);
+renderHome();showPicker();renderSaints();streakInfo();
+go(location.hash.slice(1)||"home");
+
+/* ---------- PWA ---------- */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installB").style.display="inline-block"});
+$("#installB").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installB").style.display="none"};
+window.addEventListener("appinstalled",()=>{$("#installB").style.display="none"});
+</script>
+</body>
+</html>

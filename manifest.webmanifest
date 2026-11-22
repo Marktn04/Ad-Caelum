@@ -1,0 +1,22 @@
+{
+  "name": "Ad Caelum",
+  "short_name": "Ad Caelum",
+  "description": "Guided Rosary meditations and saint devotions.",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1424",
+  "theme_color": "#0d1424",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Pray the Rosary", "url": "./#rosary", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Saints", "url": "./#saints", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

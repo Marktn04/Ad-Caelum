@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ad-caelum
+    runtime: static
+    staticPublishPath: .
+    buildCommand: ""
+    headers:
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

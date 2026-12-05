@@ -125,6 +125,21 @@ details.pr summary::after{content:"+";color:var(--gold)}
 details.pr[open] summary::after{content:"–"}
 details.pr .ptext{padding:0 16px 16px;margin:0;font-size:18px}
 .install{display:none;margin-left:10px;padding:6px 12px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{padding:6px 14px;font-size:12px;color:var(--muted)}
+.seg button.on{background:var(--gold);color:#1b1a14;font-weight:600}
+.langbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.langbar .toggle{font-size:12px;color:var(--muted)}
+.lline{display:flex;flex-wrap:wrap;align-items:flex-start}
+.lgap{height:10px}
+.lw{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 .45em .55em 0}
+.lw .w{font-family:var(--serif);font-size:20px;line-height:1.2;color:var(--ink)}
+.lw .p{font-family:var(--sans);font-size:10.5px;letter-spacing:.03em;color:var(--gold);line-height:1.3;margin-top:1px}
+.nopron .lw{margin-bottom:.1em}.nopron .lw .p{display:none}
+.vr{font-family:var(--serif);font-size:20px;color:var(--rose);margin-right:.4em}
+.trans{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-family:var(--serif);font-style:italic;font-size:16px;color:var(--muted);white-space:pre-line}
+.mys .lmys{margin:4px 0 2px}.mys .lmys .lw .w{font-size:24px;font-weight:600;color:var(--gold2)}
+.ensub{font-size:13px;color:var(--muted)}
 .note{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
 </style>
 </head>
@@ -162,7 +177,8 @@ details.pr .ptext{padding:0 16px 16px;margin:0;font-size:18px}
   <section class="view" id="v-rosary">
     <div id="rosaryPick">
       <h2>The Holy Rosary</h2>
-      <p style="color:var(--muted)">Choose a set of mysteries. The traditional day for each is marked.</p>
+      <p style="color:var(--muted)">Choose a language and a set of mysteries. The traditional day for each is marked.</p>
+      <div class="langbar"><div class="seg" data-langseg><button data-lang="en">English</button><button data-lang="la">Latina</button></div><span class="ensub" data-lahint>Latin with a pronunciation guide under every word</span></div>
       <div class="grid2" id="setGrid" style="margin-top:14px"></div>
     </div>
     <div id="rosaryRun" style="display:none">
@@ -182,6 +198,11 @@ details.pr .ptext{padding:0 16px 16px;margin:0;font-size:18px}
             <div class="opts">
               <label class="toggle"><input type="checkbox" id="showText" checked> Show prayer text</label>
               <span>Tap bead · ← → keys</span>
+            </div>
+            <div class="langbar" style="margin-top:10px">
+              <div class="seg" data-langseg><button data-lang="en">English</button><button data-lang="la">Latina</button></div>
+              <label class="toggle la-only"><input type="checkbox" id="showPron" checked> Pronunciation</label>
+              <label class="toggle la-only"><input type="checkbox" id="showTrans"> English translation</label>
             </div>
           </div>
         </div>
@@ -209,6 +230,7 @@ details.pr .ptext{padding:0 16px 16px;margin:0;font-size:18px}
   <!-- PRAYERS -->
   <section class="view" id="v-prayers">
     <h2>Prayers</h2>
+    <div class="langbar"><div class="seg" data-langseg><button data-lang="en">English</button><button data-lang="la">Latina</button></div><span class="ensub" data-lahint>Gold text under each word shows how to say it; CAPITALS mark the stressed syllable</span></div>
     <div id="prayerList"></div>
     <p class="note">Traditional English texts. Short reflections and saint biographies are written for this app.</p>
   </section>
@@ -299,6 +321,103 @@ const SAINTS=[
 /* ---------- daily words (brief, original) ---------- */
 const WORDS=["Begin with what is in front of you; holiness is built in ordinary hours.","Small fidelity, repeated daily, outlasts great resolutions.","You do not have to feel ready. You only have to begin.","Offer the hardest task of today as a prayer.","Peace is not the absence of duty but the presence of God within it.","Whatever you are carrying, you are not carrying it alone.","Courage is often just doing the next right thing."];
 
+/* ---------- Latin texts + ecclesiastical pronunciation ---------- */
+const LA={
+ sign:{n:"Signum Crucis",t:"In nómine Patris, et Fílii, et Spíritus Sancti. Amen."},
+ creed:{n:"Sýmbolum Apostolórum",t:"Credo in Deum Patrem omnipoténtem, Creatórem cæli et terræ. Et in Iesum Christum, Fílium eius únicum, Dóminum nostrum, qui concéptus est de Spíritu Sancto, natus ex María Vírgine, passus sub Póntio Piláto, crucifíxus, mórtuus, et sepúltus, descéndit ad ínferos, tértia die resurréxit a mórtuis, ascéndit ad cælos, sedet ad déxteram Dei Patris omnipoténtis, inde ventúrus est iudicáre vivos et mórtuos.\n\nCredo in Spíritum Sanctum, sanctam Ecclésiam cathólicam, Sanctórum communiónem, remissiónem peccatórum, carnis resurrectiónem, vitam ætérnam. Amen."},
+ our:{n:"Pater Noster",t:"Pater noster, qui es in cælis, sanctificétur nomen tuum. Advéniat regnum tuum. Fiat volúntas tua, sicut in cælo et in terra.\n\nPanem nostrum quotidiánum da nobis hódie, et dimítte nobis débita nostra, sicut et nos dimíttimus debitóribus nostris. Et ne nos indúcas in tentatiónem, sed líbera nos a malo. Amen."},
+ hail:{n:"Ave María",t:"Ave María, grátia plena, Dóminus tecum. Benedícta tu in muliéribus, et benedíctus fructus ventris tui, Iesus.\n\nSancta María, Mater Dei, ora pro nobis peccatóribus, nunc et in hora mortis nostræ. Amen."},
+ glory:{n:"Glória Patri",t:"Glória Patri, et Fílio, et Spirítui Sancto. Sicut erat in princípio, et nunc, et semper, et in sǽcula sæculórum. Amen."},
+ fatima:{n:"Orátio Fátimæ",t:"Dómine Iesu, dimítte nobis débita nostra, salva nos ab igne inferióri, perduc in cælum omnes ánimas, præsértim eas, quæ misericórdiæ tuæ máxime índigent. Amen."},
+ queen:{n:"Salve Regína",t:"Salve, Regína, Mater misericórdiæ, vita, dulcédo, et spes nostra, salve. Ad te clamámus, éxsules fílii Hevæ. Ad te suspirámus, geméntes et flentes in hac lacrimárum valle. Eia, ergo, advocáta nostra, illos tuos misericórdes óculos ad nos convérte. Et Iesum, benedíctum fructum ventris tui, nobis post hoc exsílium osténde. O clemens, O pia, O dulcis Virgo María.\n\nV. Ora pro nobis, sancta Dei Génetrix.\nR. Ut digni efficiámur promissiónibus Christi."},
+ closing:{n:"Orémus",t:"Orémus. Deus, cuius Unigénitus per vitam, mortem et resurrectiónem suam nobis salútis ætérnæ prǽmia comparávit, concéde, quǽsumus: ut hæc mystéria sacratíssimo beátæ Maríæ Vírginis Rosário recoléntes, et imitémur quod cóntinent, et quod promíttunt assequámur. Per eúndem Christum Dóminum nostrum. Amen."}
+};
+const LSETS={
+ joyful:{n:"Mystéria Gaudiósa",adj:"gaudiósum",m:["Annuntiátio","Visitátio","Natívitas","Præsentátio in Templo","Invéntio in Templo"]},
+ luminous:{n:"Mystéria Luminósa",adj:"luminósum",m:["Baptísma in Iordáne","Núptiæ in Cana","Proclamátio Regni Dei","Transfigurátio","Institútio Eucharístiæ"]},
+ sorrowful:{n:"Mystéria Dolorósa",adj:"dolorósum",m:["Agonía in Horto","Flagellátio","Coronátio Spinis","Baiulátio Crucis","Crucifíxio et Mors"]},
+ glorious:{n:"Mystéria Gloriósa",adj:"gloriósum",m:["Resurréctio","Ascénsio","Descénsus Spíritus Sancti","Assúmptio","Coronátio Maríæ"]}
+};
+const LORD=["Primum","Secúndum","Tértium","Quartum","Quintum"];
+
+function pronLatin(raw){
+  let s=raw.toLowerCase().normalize("NFC");
+  const L=[];// {c, st}
+  const ACC={"á":"a","é":"e","í":"i","ó":"o","ú":"u","ý":"y"};
+  for(const ch of s){
+    if(ACC[ch])L.push({c:ACC[ch],st:true});
+    else if(ch==="ǽ"){L.push({c:"a",st:true});L.push({c:"e"})}
+    else if(ch==="æ"){L.push({c:"a"});L.push({c:"e"})}
+    else if(ch==="œ"){L.push({c:"o"});L.push({c:"e"})}
+    else if(ch==="j")L.push({c:"i",cons:true});
+    else if(/[a-z]/.test(ch))L.push({c:ch});
+  }
+  const V="aeiouy";const c=i=>L[i]?L[i].c:"";
+  const isV=i=>L[i]&&V.includes(L[i].c)&&!L[i].cons;
+  const soft=i=>["e","i","y"].includes(c(i))||((c(i)==="a"||c(i)==="o")&&c(i+1)==="e");
+  // consonantal i: word-initial before vowel, or between vowels
+  L.forEach((x,i)=>{if(x.c==="i"&&!x.st&&isV(i+1)&&(i===0||isV(i-1)))x.cons=true});
+  const T=[];// tokens {t:'V'|'C', s, st}
+  for(let i=0;i<L.length;i++){
+    const x=L[i],ch=x.c;
+    if(x.cons&&ch==="i"){T.push({t:"C",s:"y"});continue}
+    if(V.includes(ch)){
+      let s2=ch,st=!!x.st;
+      if((ch==="a"||ch==="o")&&c(i+1)==="e"){s2="ae";st=st||!!L[i+1].st;i++}
+      else if(ch==="a"&&c(i+1)==="u"){s2="au";st=st||!!L[i+1].st;i++}
+      T.push({t:"V",s:s2,st});continue}
+    if(ch==="h"){continue}
+    if(ch==="c"&&c(i+1)==="h"){T.push({t:"C",s:"k"});i++;continue}
+    if(ch==="p"&&c(i+1)==="h"){T.push({t:"C",s:"f"});i++;continue}
+    if(ch==="t"&&c(i+1)==="h"){T.push({t:"C",s:"t"});i++;continue}
+    if(ch==="q"&&c(i+1)==="u"){T.push({t:"C",s:"kw"});i++;continue}
+    if(ch==="s"&&c(i+1)==="c"&&soft(i+2)){T.push({t:"C",s:"sh"});i++;continue}
+    if(ch==="x"){T.push({t:"C",s:"k"});
+      if(c(i+1)==="c"&&soft(i+2)){T.push({t:"C",s:"sh"});i++;continue}
+      if(c(i+1)==="s")i++;
+      T.push({t:"C",s:"s"});continue}
+    if(ch==="c"&&c(i+1)==="c"&&soft(i+2)){T.push({t:"C",s:"t"});T.push({t:"C",s:"ch"});i++;continue}
+    if(ch==="c"){T.push({t:"C",s:soft(i+1)?"ch":"k"});continue}
+    if(ch==="g"&&c(i+1)==="n"){T.push({t:"C",s:"ny"});i++;continue}
+    if(ch==="g"){T.push({t:"C",s:soft(i+1)?"j":"g"});continue}
+    if(ch==="t"&&c(i+1)==="i"&&!L[i+1].st&&isV(i+2)&&!["s","t","x"].includes(c(i-1))){T.push({t:"C",s:"ts"});continue}
+    if(ch==="z"){T.push({t:"C",s:"dz"});continue}
+    T.push({t:"C",s:ch});
+  }
+  // syllabify
+  const vi=T.map((t,i)=>t.t==="V"?i:-1).filter(i=>i>=0);
+  if(!vi.length)return raw;
+  const cuts=[];
+  for(let k=0;k<vi.length-1;k++){
+    const a=vi[k],b=vi[k+1],n=b-a-1;
+    if(n<=1){cuts.push(a+1);continue}
+    const p=T[b-2].s,q=T[b-1].s;
+    if(["b","k","d","f","g","p","t"].includes(p)&&["l","r"].includes(q))cuts.push(b-2);else cuts.push(b-1);
+  }
+  const syl=[];let start=0;cuts.forEach(cu=>{syl.push(T.slice(start,cu));start=cu});syl.push(T.slice(start));
+  let si=syl.findIndex(sy=>sy.some(t=>t.st));
+  if(si<0)si=syl.length===1?-1:syl.length===2?0:syl.length-2;
+  const VR={a:"ah",i:"ee",y:"ee",o:"oh",u:"oo",ae:"eh",au:"ow"};
+  const out=syl.map((sy,k)=>{
+    const vpos=sy.findIndex(t=>t.t==="V");const closed=sy.slice(vpos+1).length>0;
+    const str=sy.map(t=>t.t==="V"?(t.s==="e"?(closed?"e":"eh"):VR[t.s]):t.s).join("");
+    return k===si?str.toUpperCase():str});
+  return out.join("-");
+}
+const escH=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function latinHTML(text){
+  return text.split("\n").map(line=>{
+    if(!line.trim())return '<div class="lgap"></div>';
+    return '<div class="lline">'+line.split(/\s+/).filter(Boolean).map(tok=>{
+      if(tok==="V.")return '<span class="vr">℣.</span>';
+      if(tok==="R.")return '<span class="vr">℟.</span>';
+      const m=tok.match(/^([^\p{L}]*)([\p{L}]+)([^\p{L}]*)$/u);
+      if(!m)return '<span class="lw"><span class="w">'+escH(tok)+'</span><span class="p">&nbsp;</span></span>';
+      return '<span class="lw"><span class="w">'+escH(tok)+'</span><span class="p">'+pronLatin(m[2])+'</span></span>';
+    }).join("")+'</div>';
+  }).join("");
+}
+
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const today=new Date();
@@ -381,27 +500,49 @@ function startRosary(set,i){
   $("#beads").querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{const idx=R.steps.findIndex(s=>s.bead===b.dataset.b&&s.p!=="announce");if(idx>=0){R.i=idx;renderStep()}}));
   renderStep();
 }
+let LANG=store.get("lang","en");
+function setLang(l){LANG=l;store.set("lang",l);applyLang();if(R.set&&$("#rosaryRun").style.display!=="none")renderStep();renderPrayers()}
+function applyLang(){
+  document.querySelectorAll("[data-langseg] button").forEach(b=>b.classList.toggle("on",b.dataset.lang===LANG));
+  document.querySelectorAll(".la-only,[data-lahint]").forEach(e=>e.style.display=LANG==="la"?"":"none");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b)setLang(b.dataset.lang)});
+const ORD_EN=["First","Second","Third","Fourth","Fifth"];
 function renderStep(){
-  const s=R.steps[R.i],set=SETS[R.set];
-  // beads
+  const s=R.steps[R.i],set=SETS[R.set],ls=LSETS[R.set],la=LANG==="la";
+  const pron=$("#showPron").checked,trans=$("#showTrans").checked;
   const order=[];R.steps.forEach(x=>{if(!order.includes(x.bead))order.push(x.bead)});
   const curIdx=order.indexOf(s.bead);
   $("#beads").querySelectorAll("[data-b]").forEach(b=>{const k=order.indexOf(b.dataset.b);b.classList.toggle("cur",k===curIdx);b.classList.toggle("done",k<curIdx&&k>=0)});
-  // mystery box
+  const mb=$("#mysBox");mb.classList.toggle("nopron",!pron);
   if(s.dec!==undefined){const m=set.m[s.dec];
-    $("#mysBox").innerHTML=`<div class="eyebrow">${["First","Second","Third","Fourth","Fifth"][s.dec]} ${set.n.replace("ies","y")}</div><h3>${m[0]}</h3><span class="ref">${m[1]}</span><span class="fruit">Fruit: ${m[2]}</span>${s.p==="announce"||s.p==="our"?`<p class="medi">${m[3]}</p>`:""}`;
-  }else{$("#mysBox").innerHTML=`<div class="eyebrow">${set.n}</div><h3>${R.i<8?"Opening Prayers":"Concluding Prayers"}</h3>`}
-  // prayer
-  let name,text;
-  if(s.p==="announce"){const m=set.m[s.dec];name="Announce the Mystery";text=`The ${["First","Second","Third","Fourth","Fifth"][s.dec]} ${set.n.replace("ies","y")}: ${m[0]}.\n\nPause and picture the scene. Offer this decade for your intention.`}
-  else{name=P[s.p].n;text=P[s.p].t;if(s.fat){name="Glory Be · Fatima Prayer";text+="\n\n"+P.fatima.t}}
-  $("#pName").textContent=name;$("#pCount").textContent=s.count||"";
-  const pt=$("#pText");pt.textContent=text;pt.classList.toggle("hide",!$("#showText").checked&&s.p!=="announce");
+    const head=la?`<div class="eyebrow">${LORD[s.dec]} mystérium ${ls.adj}</div><div class="lmys">${latinHTML(ls.m[s.dec])}</div><div class="ensub">${m[0]}</div>`
+                 :`<div class="eyebrow">${ORD_EN[s.dec]} ${set.n.replace("ies","y")}</div><h3>${m[0]}</h3>`;
+    mb.innerHTML=head+`<span class="ref">${m[1]}</span><span class="fruit">Fruit: ${m[2]}</span>${s.p==="announce"||s.p==="our"?`<p class="medi">${m[3]}</p>`:""}`;
+  }else{
+    const open=R.i<8;
+    mb.innerHTML=la?`<div class="eyebrow">${ls.n}</div><h3>${open?"Preces Initiales":"Preces Conclusivae"}</h3><div class="ensub">${open?"Opening Prayers":"Concluding Prayers"}</div>`
+                   :`<div class="eyebrow">${set.n}</div><h3>${open?"Opening Prayers":"Concluding Prayers"}</h3>`}
+  let name,text,ltext=null,lname=null;
+  if(s.p==="announce"){const m=set.m[s.dec];name="Announce the Mystery";
+    text=`The ${ORD_EN[s.dec]} ${set.n.replace("ies","y")}: ${m[0]}.\n\nPause and picture the scene. Offer this decade for your intention.`;
+    if(la){lname="Mysterium";ltext=`${LORD[s.dec]} mystérium ${ls.adj}: ${ls.m[s.dec]}.`}}
+  else{name=P[s.p].n;text=P[s.p].t;
+    if(la){lname=LA[s.p].n;ltext=LA[s.p].t}
+    if(s.fat){name="Glory Be · Fatima Prayer";text+="\n\n"+P.fatima.t;if(la){lname="Glória Patri · Orátio Fátimæ";ltext+="\n\n"+LA.fatima.t}}}
+  $("#pName").textContent=la?lname:name;$("#pCount").textContent=s.count||"";
+  const pt=$("#pText");
+  if(la){pt.innerHTML=latinHTML(ltext)+(trans||s.p==="announce"?`<div class="trans">${(s.p==="announce"?"":name+" — ")+text}</div>`:"");pt.style.whiteSpace="normal";pt.classList.toggle("nopron",!pron)}
+  else{pt.textContent=text;pt.style.whiteSpace="";pt.classList.remove("nopron")}
+  pt.classList.toggle("hide",!$("#showText").checked&&s.p!=="announce");
   $("#prevB").disabled=R.i===0;$("#prevB").style.opacity=R.i===0?.4:1;
-  $("#nextB").textContent=R.i===R.steps.length-1?"Finish ✓":"Amen ›";
+  $("#nextB").textContent=R.i===R.steps.length-1?(la?"Finis ✓":"Finish ✓"):"Amen ›";
   $("#progBar").style.width=(R.i/(R.steps.length-1)*100)+"%";
   store.set("progress",{set:R.set,i:R.i,date:localYMD(new Date())});
 }
+$("#showPron").checked=store.get("showPron",true);$("#showTrans").checked=store.get("showTrans",false);
+$("#showPron").onchange=()=>{store.set("showPron",$("#showPron").checked);renderStep();renderPrayers()};
+$("#showTrans").onchange=()=>{store.set("showTrans",$("#showTrans").checked);renderStep()};
 function next(){if(R.i<R.steps.length-1){R.i++;renderStep()}else finish()}
 function prev(){if(R.i>0){R.i--;renderStep()}}
 function finish(){markPrayed();store.set("progress",null);$("#rosaryRun").style.display="none";$("#rosaryDone").style.display="";$("#resumeBtn").style.display="none"}
@@ -446,11 +587,18 @@ function openSaint(id){
 }
 
 /* ---------- prayers ---------- */
-$("#prayerList").innerHTML=["sign","our","hail","glory","creed","fatima","queen","closing","memorare","michael","anima","peace","suscipe","angel"].map(k=>`<details class="pr"><summary>${P[k].n}</summary><div class="ptext">${P[k].t}</div></details>`).join("");
+const PR_KEYS=["sign","our","hail","glory","creed","fatima","queen","closing","memorare","michael","anima","peace","suscipe","angel"];
+function renderPrayers(){
+  const la=LANG==="la",pron=$("#showPron").checked;
+  $("#prayerList").innerHTML=(la?PR_KEYS.filter(k=>LA[k]):PR_KEYS).map(k=>la
+    ?`<details class="pr"><summary>${LA[k].n} <span class="ensub" style="margin-left:auto;margin-right:10px;align-self:center">${P[k].n}</span></summary><div class="ptext ${pron?"":"nopron"}" style="white-space:normal">${latinHTML(LA[k].t)}<div class="trans">${P[k].t}</div></div></details>`
+    :`<details class="pr"><summary>${P[k].n}</summary><div class="ptext">${P[k].t}</div></details>`).join("");
+}
+renderPrayers();
 
 /* ---------- init ---------- */
 $("#showText").checked=store.get("showText",true);
-renderHome();showPicker();renderSaints();streakInfo();
+applyLang();renderHome();showPicker();renderSaints();streakInfo();
 go(location.hash.slice(1)||"home");
 
 /* ---------- PWA ---------- */

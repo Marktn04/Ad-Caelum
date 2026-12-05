@@ -1,5 +1,5 @@
 // Ad Caelum service worker — offline-first app shell, cached fonts.
-const VERSION = 'adc-v1';
+const VERSION = 'adc-v2';
 const SHELL = [
   './',
   './index.html',

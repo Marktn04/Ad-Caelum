@@ -13,12 +13,6 @@
 - **Android / Chrome / Edge:** open the site and tap **Install**.
 - **iPhone:** open in Safari → Share → **Add to Home Screen**.
 
-## Deploy
-Static site with no build step.
-
-**Render:** New → **Blueprint** → select this repo → Apply (uses `render.yaml`).
-Or New → **Static Site**, build command empty, publish directory `.`.
-
 ## Project structure
 ```
 index.html             app (HTML, CSS, JS in one file)

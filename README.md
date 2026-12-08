@@ -1,6 +1,6 @@
 # Ad Caelum
 
-*Toward Heaven* — a guided Rosary and saint devotions app. Installable as a PWA and works offline.
+*This means Toward Heaven* - PWA prayer app
 
 ## Features
 - **Guided Rosary** — step through every prayer with an interactive bead tracker, the day's mysteries, Scripture references, fruits and short meditations.
